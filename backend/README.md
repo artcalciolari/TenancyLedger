@@ -144,85 +144,85 @@ necessários.
 
 ### Endpoints
 
-| Método   | Rota                                                        | Finalidade                                                       |
-| -------- | ----------------------------------------------------------- | ---------------------------------------------------------------- |
-| `GET`    | `/`                                                         | Consultar informações básicas da API                             |
-| `GET`    | `/health` ou `/health/live`                                 | Estado do processo da API                                        |
-| `GET`    | `/health/ready`                                             | Estado do PostgreSQL e do MinIO                                  |
-| `GET`    | `/metrics`                                                  | Métricas Prometheus (`x-metrics-token`)                          |
-| `POST`   | `/client-errors`                                            | Registrar fingerprint sanitizado do frontend                     |
-| `POST`   | `/auth/login`                                               | Obter token JWT                                                  |
-| `POST`   | `/auth/refresh`                                             | Rotacionar a sessão                                              |
-| `POST`   | `/auth/logout`                                              | Revogar a sessão atual                                           |
-| `POST`   | `/auth/users`                                               | Criar usuário (`ADMIN`)                                          |
-| `GET`    | `/auth/users`                                               | Listar usuários (`ADMIN`)                                        |
-| `PATCH`  | `/auth/users/:id/access`                                    | Alterar papel/atividade                                          |
-| `POST`   | `/auth/change-password`                                     | Alterar a própria senha                                          |
-| `POST`   | `/buildings`                                                | Cadastrar prédio                                                 |
-| `GET`    | `/buildings`                                                | Listar prédios (`page`, `limit`, `q`, `date`, `vacancy`)         |
-| `GET`    | `/buildings/:id`                                            | Consultar prédio                                                 |
-| `PATCH`  | `/buildings/:id`                                            | Editar prédio                                                    |
-| `POST`   | `/rooms`                                                    | Cadastrar quarto                                                 |
-| `GET`    | `/rooms`                                                    | Listar quartos (`page`, `limit`, `q`, `buildingId`, `status`, `date`) |
-| `GET`    | `/rooms/:id`                                                | Consultar quarto                                                 |
-| `PATCH`  | `/rooms/:id`                                                | Editar quarto                                                    |
-| `POST`   | `/tenants`                                                  | Cadastrar locatário                                              |
-| `GET`    | `/tenants`                                                  | Listar locatários com paginação                                  |
-| `GET`    | `/tenants/:id`                                              | Consultar locatário                                              |
-| `PATCH`  | `/tenants/:id`                                              | Editar locatário                                                 |
-| `POST`   | `/tenants/:id/photo`                                        | Cadastrar ou substituir a foto do locatário                      |
-| `GET`    | `/tenants/:id/photo/download`                               | Gerar URL temporária para baixar a foto do locatário             |
-| `GET`    | `/tenants/:tenantId/references`                             | Listar referências do locatário                                  |
-| `POST`   | `/tenants/:tenantId/references`                             | Cadastrar referência do locatário                                |
-| `GET`    | `/tenants/:tenantId/references/:referenceId`                | Consultar referência do locatário                                |
-| `PATCH`  | `/tenants/:tenantId/references/:referenceId`                | Editar referência do locatário                                   |
-| `DELETE` | `/tenants/:tenantId/references/:referenceId`                | Excluir referência do locatário                                  |
-| `PATCH`  | `/tenants/:tenantId/references/:referenceId/verify`         | Marcar referência do locatário como verificada                   |
-| `GET`    | `/onboarding-drafts`                                        | Listar rascunhos de onboarding acessíveis                        |
-| `POST`   | `/onboarding-drafts`                                        | Criar rascunho de onboarding                                     |
-| `GET`    | `/onboarding-drafts/:id`                                    | Consultar rascunho de onboarding                                 |
-| `PATCH`  | `/onboarding-drafts/:id`                                    | Atualizar o payload de um rascunho                               |
-| `DELETE` | `/onboarding-drafts/:id`                                    | Descartar rascunho de onboarding                                 |
-| `POST`   | `/onboarding-drafts/:id/photo`                              | Enviar ou substituir a foto temporária do rascunho               |
-| `DELETE` | `/onboarding-drafts/:id/photo`                              | Remover a foto temporária do rascunho                            |
-| `GET`    | `/onboarding-drafts/:id/photo/download`                     | Gerar URL temporária para baixar a foto do rascunho              |
-| `POST`   | `/onboarding-drafts/:id/complete`                           | Concluir onboarding (locatário, contrato e primeira fatura)      |
-| `POST`   | `/contracts`                                                | Criar contrato                                                   |
-| `GET`    | `/contracts`                                                | Listar contratos                                                 |
-| `GET`    | `/contracts/export.csv`                                     | Exportar contratos filtrados                                     |
-| `GET`    | `/contracts/:id`                                            | Consultar contrato                                               |
-| `PATCH`  | `/contracts/:id/mark-signed`                                | Registrar assinatura do contrato                                 |
-| `PATCH`  | `/contracts/:id/activate`                                   | Ativar contrato com pagamento inicial confirmado                 |
-| `PATCH`  | `/contracts/:id/renew`                                      | Renovar contrato                                                 |
-| `PATCH`  | `/contracts/:id/schedule-ending`                            | Programar encerramento do contrato                               |
-| `PATCH`  | `/contracts/:id/terminate`                                  | Encerrar contrato ativo                                          |
-| `PATCH`  | `/contracts/:id/cancel`                                     | Cancelar contrato ainda não ativo                                |
-| `GET`    | `/contracts/:id/document/preview`                           | Gerar prévia PDF do contrato mensal                              |
-| `GET`    | `/contracts/:id/documents`                                  | Listar o histórico de documentos do contrato                     |
-| `POST`   | `/contracts/:id/documents`                                  | Enviar documento assinado ou complementar do contrato            |
-| `POST`   | `/contracts/:id/documents/generate`                         | Gerar e armazenar nova versão do contrato para impressão         |
-| `GET`    | `/contracts/:contractId/documents/:documentId/download`     | Gerar URL temporária para baixar documento do contrato           |
-| `GET`    | `/invoices`                                                 | Listar faturas                                                   |
-| `GET`    | `/invoices/export.csv`                                      | Exportar faturas filtradas                                       |
-| `GET`    | `/invoices/:id`                                             | Consultar fatura e pagamentos                                    |
-| `POST`   | `/invoices/:id/payments`                                    | Submeter pagamento para revisão                                  |
-| `GET`    | `/invoices/:id/payments/by-idempotency-key`                 | Conciliar envio por idempotência                                 |
-| `POST`   | `/invoices/:id/settle-cash`                                 | Registrar pagamento em dinheiro com aprovação direta             |
-| `PATCH`  | `/invoices/:invoiceId/payments/:paymentId/approve`          | Aprovar pagamento submetido                                      |
-| `PATCH`  | `/invoices/:invoiceId/payments/:paymentId/reject`           | Rejeitar pagamento submetido                                     |
-| `PATCH`  | `/invoices/:invoiceId/payments/:paymentId/reverse`          | Estornar pagamento aprovado sem apagar o lançamento              |
-| `GET`    | `/invoices/:invoiceId/payments/:paymentId/proof`            | Obter URL temporária do comprovante                              |
-| `GET`    | `/payments/review`                                          | Fila paginada de pagamentos aguardando revisão                   |
-| `GET`    | `/receipts/:id`                                             | Consultar recibo                                                 |
-| `GET`    | `/receipts/:id/download`                                    | Gerar URL temporária para baixar o recibo                        |
-| `GET`    | `/cash-closings`                                            | Listar fechamentos de caixa                                      |
-| `GET`    | `/cash-closings/:date`                                      | Consultar o fechamento de uma data                               |
-| `POST`   | `/cash-closings/:date`                                      | Fechar ou fechar novamente o caixa de uma data                   |
-| `POST`   | `/cash-closings/:date/reopen`                               | Reabrir o caixa de uma data                                      |
-| `GET`    | `/dashboard/summary`                                        | Totais globais consolidados                                      |
-| `GET`    | `/notifications`                                            | Listar notificações do usuário                                   |
-| `PATCH`  | `/notifications/:id/read`                                   | Marcar notificação como lida                                     |
-| `PATCH`  | `/notifications/read-all`                                   | Marcar todas como lidas                                          |
+| Método   | Rota                                                    | Finalidade                                                            |
+| -------- | ------------------------------------------------------- | --------------------------------------------------------------------- |
+| `GET`    | `/`                                                     | Consultar informações básicas da API                                  |
+| `GET`    | `/health` ou `/health/live`                             | Estado do processo da API                                             |
+| `GET`    | `/health/ready`                                         | Estado do PostgreSQL e do MinIO                                       |
+| `GET`    | `/metrics`                                              | Métricas Prometheus (`x-metrics-token`)                               |
+| `POST`   | `/client-errors`                                        | Registrar fingerprint sanitizado do frontend                          |
+| `POST`   | `/auth/login`                                           | Obter token JWT                                                       |
+| `POST`   | `/auth/refresh`                                         | Rotacionar a sessão                                                   |
+| `POST`   | `/auth/logout`                                          | Revogar a sessão atual                                                |
+| `POST`   | `/auth/users`                                           | Criar usuário (`ADMIN`)                                               |
+| `GET`    | `/auth/users`                                           | Listar usuários (`ADMIN`)                                             |
+| `PATCH`  | `/auth/users/:id/access`                                | Alterar papel/atividade                                               |
+| `POST`   | `/auth/change-password`                                 | Alterar a própria senha                                               |
+| `POST`   | `/buildings`                                            | Cadastrar prédio                                                      |
+| `GET`    | `/buildings`                                            | Listar prédios (`page`, `limit`, `q`, `date`, `vacancy`)              |
+| `GET`    | `/buildings/:id`                                        | Consultar prédio                                                      |
+| `PATCH`  | `/buildings/:id`                                        | Editar prédio                                                         |
+| `POST`   | `/rooms`                                                | Cadastrar quarto                                                      |
+| `GET`    | `/rooms`                                                | Listar quartos (`page`, `limit`, `q`, `buildingId`, `status`, `date`) |
+| `GET`    | `/rooms/:id`                                            | Consultar quarto                                                      |
+| `PATCH`  | `/rooms/:id`                                            | Editar quarto                                                         |
+| `POST`   | `/tenants`                                              | Cadastrar locatário                                                   |
+| `GET`    | `/tenants`                                              | Listar locatários com paginação                                       |
+| `GET`    | `/tenants/:id`                                          | Consultar locatário                                                   |
+| `PATCH`  | `/tenants/:id`                                          | Editar locatário                                                      |
+| `POST`   | `/tenants/:id/photo`                                    | Cadastrar ou substituir a foto do locatário                           |
+| `GET`    | `/tenants/:id/photo/download`                           | Gerar URL temporária para baixar a foto do locatário                  |
+| `GET`    | `/tenants/:tenantId/references`                         | Listar referências do locatário                                       |
+| `POST`   | `/tenants/:tenantId/references`                         | Cadastrar referência do locatário                                     |
+| `GET`    | `/tenants/:tenantId/references/:referenceId`            | Consultar referência do locatário                                     |
+| `PATCH`  | `/tenants/:tenantId/references/:referenceId`            | Editar referência do locatário                                        |
+| `DELETE` | `/tenants/:tenantId/references/:referenceId`            | Excluir referência do locatário                                       |
+| `PATCH`  | `/tenants/:tenantId/references/:referenceId/verify`     | Marcar referência do locatário como verificada                        |
+| `GET`    | `/onboarding-drafts`                                    | Listar rascunhos de onboarding acessíveis                             |
+| `POST`   | `/onboarding-drafts`                                    | Criar rascunho de onboarding                                          |
+| `GET`    | `/onboarding-drafts/:id`                                | Consultar rascunho de onboarding                                      |
+| `PATCH`  | `/onboarding-drafts/:id`                                | Atualizar o payload de um rascunho                                    |
+| `DELETE` | `/onboarding-drafts/:id`                                | Descartar rascunho de onboarding                                      |
+| `POST`   | `/onboarding-drafts/:id/photo`                          | Enviar ou substituir a foto temporária do rascunho                    |
+| `DELETE` | `/onboarding-drafts/:id/photo`                          | Remover a foto temporária do rascunho                                 |
+| `GET`    | `/onboarding-drafts/:id/photo/download`                 | Gerar URL temporária para baixar a foto do rascunho                   |
+| `POST`   | `/onboarding-drafts/:id/complete`                       | Concluir onboarding (locatário, contrato e primeira fatura)           |
+| `POST`   | `/contracts`                                            | Criar contrato                                                        |
+| `GET`    | `/contracts`                                            | Listar contratos                                                      |
+| `GET`    | `/contracts/export.csv`                                 | Exportar contratos filtrados                                          |
+| `GET`    | `/contracts/:id`                                        | Consultar contrato                                                    |
+| `PATCH`  | `/contracts/:id/mark-signed`                            | Registrar assinatura do contrato                                      |
+| `PATCH`  | `/contracts/:id/activate`                               | Ativar contrato com pagamento inicial confirmado                      |
+| `PATCH`  | `/contracts/:id/renew`                                  | Renovar contrato                                                      |
+| `PATCH`  | `/contracts/:id/schedule-ending`                        | Programar encerramento do contrato                                    |
+| `PATCH`  | `/contracts/:id/terminate`                              | Encerrar contrato ativo                                               |
+| `PATCH`  | `/contracts/:id/cancel`                                 | Cancelar contrato ainda não ativo                                     |
+| `GET`    | `/contracts/:id/document/preview`                       | Gerar prévia PDF do contrato mensal                                   |
+| `GET`    | `/contracts/:id/documents`                              | Listar o histórico de documentos do contrato                          |
+| `POST`   | `/contracts/:id/documents`                              | Enviar documento assinado ou complementar do contrato                 |
+| `POST`   | `/contracts/:id/documents/generate`                     | Gerar e armazenar nova versão do contrato para impressão              |
+| `GET`    | `/contracts/:contractId/documents/:documentId/download` | Gerar URL temporária para baixar documento do contrato                |
+| `GET`    | `/invoices`                                             | Listar faturas                                                        |
+| `GET`    | `/invoices/export.csv`                                  | Exportar faturas filtradas                                            |
+| `GET`    | `/invoices/:id`                                         | Consultar fatura e pagamentos                                         |
+| `POST`   | `/invoices/:id/payments`                                | Submeter pagamento para revisão                                       |
+| `GET`    | `/invoices/:id/payments/by-idempotency-key`             | Conciliar envio por idempotência                                      |
+| `POST`   | `/invoices/:id/settle-cash`                             | Registrar pagamento em dinheiro com aprovação direta                  |
+| `PATCH`  | `/invoices/:invoiceId/payments/:paymentId/approve`      | Aprovar pagamento submetido                                           |
+| `PATCH`  | `/invoices/:invoiceId/payments/:paymentId/reject`       | Rejeitar pagamento submetido                                          |
+| `PATCH`  | `/invoices/:invoiceId/payments/:paymentId/reverse`      | Estornar pagamento aprovado sem apagar o lançamento                   |
+| `GET`    | `/invoices/:invoiceId/payments/:paymentId/proof`        | Obter URL temporária do comprovante                                   |
+| `GET`    | `/payments/review`                                      | Fila paginada de pagamentos aguardando revisão                        |
+| `GET`    | `/receipts/:id`                                         | Consultar recibo                                                      |
+| `GET`    | `/receipts/:id/download`                                | Gerar URL temporária para baixar o recibo                             |
+| `GET`    | `/cash-closings`                                        | Listar fechamentos de caixa                                           |
+| `GET`    | `/cash-closings/:date`                                  | Consultar o fechamento de uma data                                    |
+| `POST`   | `/cash-closings/:date`                                  | Fechar ou fechar novamente o caixa de uma data                        |
+| `POST`   | `/cash-closings/:date/reopen`                           | Reabrir o caixa de uma data                                           |
+| `GET`    | `/dashboard/summary`                                    | Totais globais consolidados                                           |
+| `GET`    | `/notifications`                                        | Listar notificações do usuário                                        |
+| `PATCH`  | `/notifications/:id/read`                               | Marcar notificação como lida                                          |
+| `PATCH`  | `/notifications/read-all`                               | Marcar todas como lidas                                               |
 
 Consulte `/docs` para esquemas, parâmetros e respostas. Campos monetários usam o
 sufixo `Cents` e aceitam somente inteiros; por exemplo, `monthlyBaseValueCents: 150000`

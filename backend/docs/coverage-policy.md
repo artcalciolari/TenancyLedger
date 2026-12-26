@@ -7,10 +7,10 @@ medida separadamente por `test/jest-e2e.json`. Os relatórios não são mesclado
 
 ## Gates e localização dos thresholds
 
-| Gate            | Configuração                                                        | Regra                                                                 |
-| --------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Unitário global | `backend/package.json` → `jest.coverageThreshold` (`global`/`src/`) | **100%** statements, branches, functions e lines do universo unitário |
-| Código alterado | `DIFF_COVERAGE_THRESHOLDS` em `backend/scripts/diff-coverage.mjs`   | 100% lines, 100% functions e pelo menos 95% branches                  |
+| Gate            | Configuração                                                        | Regra                                                                            |
+| --------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Unitário global | `backend/package.json` → `jest.coverageThreshold` (`global`/`src/`) | **100%** statements, branches, functions e lines do universo unitário            |
+| Código alterado | `DIFF_COVERAGE_THRESHOLDS` em `backend/scripts/diff-coverage.mjs`   | 100% lines, 100% functions e pelo menos 95% branches                             |
 | E2E             | `backend/test/jest-e2e.json`                                        | Gate próprio sobre o universo E2E (75% statements/lines, 70% fn, 59,1% branches) |
 
 ## Transformação de metadados de decorators
