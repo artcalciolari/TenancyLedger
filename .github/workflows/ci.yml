@@ -5,6 +5,15 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      deploy:
+        description: 'Run production deploy after CI passes (main branch only)'
+        type: boolean
+        default: false
+      confirm_reset_volumes:
+        description: 'Type RESET_PRODUCTION_DATA to wipe production Docker volumes before deploying'
+        type: string
+        default: ''
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -150,7 +159,7 @@ jobs:
             --health-interval 2s \
             --health-timeout 5s \
             --health-retries 15 \
-            rustfs/rustfs:latest
+            rustfs/rustfs:1.1.0@sha256:2b7ab5b97481d4670de29826b09999ec809ad94e1825cec39642023477742620
 
           for attempt in {1..30}; do
             status="$(docker inspect --format '{{.State.Health.Status}}' minio-ci)"
@@ -472,7 +481,7 @@ jobs:
             --health-interval 2s \
             --health-timeout 5s \
             --health-retries 15 \
-            rustfs/rustfs:latest
+            rustfs/rustfs:1.1.0@sha256:2b7ab5b97481d4670de29826b09999ec809ad94e1825cec39642023477742620
 
           for attempt in {1..30}; do
             status="$(docker inspect --format '{{.State.Health.Status}}' minio-ci)"
@@ -593,7 +602,10 @@ jobs:
 
   deploy:
     name: Deploy to the pipeline server
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'push' ||
+        (github.event_name == 'workflow_dispatch' && inputs.deploy == true))
     needs:
       - backend-quality
       - backend-integration-image
@@ -667,6 +679,17 @@ jobs:
             echo "METRICS_TOKEN=${METRICS_TOKEN:-}"
           } > .env
 
+      - name: Reset production volumes when explicitly confirmed
+        if: >-
+          github.event_name == 'workflow_dispatch' &&
+          inputs.deploy == true &&
+          inputs.confirm_reset_volumes == 'RESET_PRODUCTION_DATA'
+        run: |
+          set -euo pipefail
+          echo "Resetting production stack and Docker volumes..."
+          docker compose --env-file .env ${COMPOSE_FILES} down --volumes --remove-orphans
+          docker volume rm --force tenancy-ledger_minio_data || true
+
       - name: Deploy the stack
         # Sem `--wait`: o serviço `migrate` é one-shot e termina, o que faria a espera falhar.
         # A prontidão é verificada pelo smoke test de /healthz abaixo.
@@ -699,13 +722,16 @@ jobs:
           frontend="$(docker compose --env-file .env ${COMPOSE_FILES} ps --quiet frontend)"
           echo "Frontend published ports:"
           docker port "$frontend"
+          docker compose --env-file .env ${COMPOSE_FILES} ps
           exit "$failed"
 
-      - name: Smoke-test the deployed frontend
+      - name: Smoke-test the deployed stack
         run: |
           set -euo pipefail
           for attempt in {1..30}; do
-            if curl --fail --silent "http://127.0.0.1:${FRONTEND_PORT}/healthz"; then
+            if curl --fail --silent "http://127.0.0.1:${FRONTEND_PORT}/healthz" \
+              && curl --fail --silent "http://127.0.0.1:${FRONTEND_PORT}/api/health/ready"; then
+              echo ""
               exit 0
             fi
             sleep 2
