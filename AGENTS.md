@@ -27,7 +27,7 @@ Use TypeScript, two-space indentation, LF endings, single quotes, trailing comma
 
 ## Testing Guidelines
 
-Add tests with every behavior change. Backend Jest thresholds are 98% lines/statements, 95% functions, and 91% branches. Cover domain rules with colocated tests and HTTP/database behavior with E2E tests. Frontend changes should include Vitest coverage and Playwright scenarios for navigation, responsive behavior, or accessibility changes.
+Add tests with every behavior change. Both backend (Jest, configured in `backend/package.json`) and frontend (Vitest, configured in `frontend/vitest.config.ts`) enforce **100%** thresholds for lines, statements, functions, and branches. In the backend, `backend/scripts/jest-transformer.cjs` automatically annotates TypeScript-emitted `__metadata(...)` decorator calls with `/* istanbul ignore next */` so NestJS/TypeORM decorator emit does not distort coverage, and `backend/scripts/diff-coverage.mjs` enforces changed-code coverage (100% lines, 100% functions, ≥95% branches). Cover domain rules with colocated tests and HTTP/database behavior with E2E tests. Frontend changes should include Vitest coverage for core client logic and critical stateful components, plus Playwright scenarios for navigation, responsive behavior, or accessibility changes.
 
 ## Commit & Pull Request Guidelines
 
