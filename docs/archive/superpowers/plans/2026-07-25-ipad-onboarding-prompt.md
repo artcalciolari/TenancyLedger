@@ -1,5 +1,8 @@
 # iPad Onboarding Prompt Implementation Plan
 
+> [!NOTE]
+> **Archived — Delivered (PR #8).** Kept for historical reference only; checklist boxes remain unchecked as originally authored. See [`docs/README.md`](../../../README.md) for current documentation.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Prompt ADMIN/MANAGER users on iPad, once per session (with an explicit permanent opt-out), to open the onboarding wizard, and add a permanent nav entry to `/onboarding`.

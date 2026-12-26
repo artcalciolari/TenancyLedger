@@ -1,5 +1,8 @@
 # Unificação de prédios e quartos
 
+> [!NOTE]
+> **Arquivado — Entregue (PR #7).** Mantido apenas como registro histórico. Consulte [`docs/README.md`](../README.md) para a documentação ativa.
+
 ## Resumo
 
 - Substituir “Imóveis” e “Prédios” por uma única entrada na sidebar: **Prédios e quartos**.

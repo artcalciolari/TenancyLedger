@@ -1,5 +1,8 @@
 # Plano técnico integrado — unificação de prédios e quartos
 
+> [!NOTE]
+> **Arquivado — Entregue (PR #7).** Mantido apenas como registro histórico. Consulte [`docs/README.md`](../README.md) para a documentação ativa.
+
 Este plano transforma `docs/plano-unificacao-predios-quartos.md` em uma sequência executável e incorpora os achados da \[\[revisao-implementacao-mvp-ipad\]\] sem misturar as duas frentes.
 
 ## Sequência aprovada

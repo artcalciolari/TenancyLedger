@@ -1,5 +1,8 @@
 # Handoff — Unificação de prédios e quartos (U1–U4)
 
+> [!NOTE]
+> **Arquivado — Entregue (PR #7).** Mantido apenas como registro histórico. Consulte [`docs/README.md`](../README.md) para a documentação ativa.
+
 > **Modelo executor sugerido:** Claude Sonnet 5 (ou superior). O corte U1 é um breaking change
 > cross-stack (banco + domínio + API + frontend no mesmo ticket); não delegar a modelos menores
 > que Sonnet.
