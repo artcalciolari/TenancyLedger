@@ -34,7 +34,7 @@
     "security:audit": "npm audit --workspaces --omit=dev --audit-level=high"
   },
   "devDependencies": {
-    "prettier": "^3.9.5",
+    "prettier": "^3.10.3",
     "ts-node": "^10.9.2"
   }
 }
