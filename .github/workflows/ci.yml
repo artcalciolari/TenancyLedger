@@ -142,14 +142,15 @@ jobs:
         run: |
           docker run --detach --name minio-ci \
             --publish 9000:9000 \
-            --env MINIO_ROOT_USER="$MINIO_ACCESS_KEY" \
-            --env MINIO_ROOT_PASSWORD="$MINIO_SECRET_KEY" \
-            --health-cmd "curl --fail http://localhost:9000/minio/health/live" \
+            --env RUSTFS_VOLUMES=/data \
+            --env RUSTFS_ADDRESS=0.0.0.0:9000 \
+            --env RUSTFS_ACCESS_KEY="$MINIO_ACCESS_KEY" \
+            --env RUSTFS_SECRET_KEY="$MINIO_SECRET_KEY" \
+            --health-cmd "curl --fail http://localhost:9000/health" \
             --health-interval 2s \
             --health-timeout 5s \
             --health-retries 15 \
-            minio/minio:RELEASE.2025-04-22T22-12-26Z@sha256:a1ea29fa28355559ef137d71fc570e508a214ec84ff8083e39bc5428980b015e \
-            server /data
+            rustfs/rustfs:latest
 
           for attempt in {1..30}; do
             status="$(docker inspect --format '{{.State.Health.Status}}' minio-ci)"
@@ -463,14 +464,15 @@ jobs:
         run: |
           docker run --detach --name minio-ci \
             --publish 9000:9000 \
-            --env MINIO_ROOT_USER="$MINIO_ACCESS_KEY" \
-            --env MINIO_ROOT_PASSWORD="$MINIO_SECRET_KEY" \
-            --health-cmd "curl --fail http://localhost:9000/minio/health/live" \
+            --env RUSTFS_VOLUMES=/data \
+            --env RUSTFS_ADDRESS=0.0.0.0:9000 \
+            --env RUSTFS_ACCESS_KEY="$MINIO_ACCESS_KEY" \
+            --env RUSTFS_SECRET_KEY="$MINIO_SECRET_KEY" \
+            --health-cmd "curl --fail http://localhost:9000/health" \
             --health-interval 2s \
             --health-timeout 5s \
             --health-retries 15 \
-            minio/minio:RELEASE.2025-04-22T22-12-26Z@sha256:a1ea29fa28355559ef137d71fc570e508a214ec84ff8083e39bc5428980b015e \
-            server /data
+            rustfs/rustfs:latest
 
           for attempt in {1..30}; do
             status="$(docker inspect --format '{{.State.Health.Status}}' minio-ci)"
