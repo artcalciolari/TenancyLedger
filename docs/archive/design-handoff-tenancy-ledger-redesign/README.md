@@ -1,5 +1,8 @@
 # Handoff: Tenancy Ledger — Redesign UI/UX
 
+> [!NOTE]
+> **Arquivado — Substituído pelo tema Livro-Razão.** Não siga este handoff para novos desenvolvimentos. A fonte de verdade atual para paleta, tipografia e tokens visuais é [`frontend/src/app/theme/theme.ts`](../../../frontend/src/app/theme/theme.ts).
+
 ## Overview
 
 Redesign da SPA administrativa **Tenancy Ledger** (gestão de locações: autenticação, visão

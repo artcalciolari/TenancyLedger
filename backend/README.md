@@ -15,10 +15,14 @@ Este diretório contém o backend do monorepo. A aplicação administrativa Reac
 
 - autenticação JWT, gestão administrativa de usuários e autorização por papéis
   (`ADMIN`, `MANAGER` e `VIEWER`);
-- cadastro e consulta paginada de inquilinos e imóveis;
-- criação, consulta e renovação de contratos;
-- geração diária e idempotente de faturas por contrato e competência;
-- registro idempotente de pagamentos parciais, com aprovação ou rejeição explícita;
+- cadastro e consulta paginada de locatários (com foto e referências), prédios e quartos;
+- rascunhos e conclusão do cadastro assistido (onboarding) com foto temporária;
+- criação, consulta, ciclo de vida completo (assinatura, ativação, renovação, agendamento de
+  saída, encerramento e cancelamento) e documentos PDF de contratos;
+- geração diária e idempotente de faturas por contrato e período de cobertura;
+- registro idempotente de pagamentos parciais (com aprovação ou rejeição explícita), liquidação
+  direta em dinheiro e estorno auditável sem apagar lançamentos;
+- emissão e download de recibos sequenciais em PDF e fechamento/reabertura diária de caixa;
 - refresh token opaco e rotativo em cookie `HttpOnly`, com detecção de reutilização;
 - visão geral agregada, busca avançada, exportações CSV e fila de revisão por pagamento;
 - segregação de funções entre submissão e revisão, além de notificações transacionais;
@@ -41,16 +45,19 @@ persistência, enquanto infraestrutura transversal fica fora dos contextos.
 ```text
 src/
 ├── contexts/
-│   ├── auth/       # identidade, JWT e autorização
-│   ├── tenant/     # dados cadastrais de inquilinos
-│   ├── property/   # unidades imobiliárias
-│   ├── contract/   # vigência e condições da locação
-│   ├── invoice/    # faturas, pagamentos e geração agendada
-│   ├── dashboard/  # agregados operacionais globais
-│   └── notification/ # avisos transacionais por usuário
-├── core/           # erros e componentes compartilhados
-├── database/       # DataSource e migrations TypeORM
-└── infrastructure/ # integrações externas, como S3/MinIO
+│   ├── auth/         # identidade, JWT e autorização
+│   ├── cashbox/      # fechamento e reabertura diária de caixa
+│   ├── contract/     # vigência, ciclo de vida e documentos do contrato
+│   ├── dashboard/    # agregados operacionais globais
+│   ├── invoice/      # faturas, pagamentos, estornos e geração agendada
+│   ├── notification/ # avisos transacionais por usuário
+│   ├── onboarding/   # rascunhos e conclusão do cadastro assistido
+│   ├── property/     # prédios e quartos (/buildings e /rooms)
+│   ├── receipt/      # recibos sequenciais e download PDF
+│   └── tenant/       # cadastro, foto e referências de locatários
+├── core/             # erros e componentes compartilhados
+├── database/         # DataSource e migrations TypeORM
+└── infrastructure/   # integrações externas, como S3/MinIO e PDF
 ```
 
 As fronteiras são mantidas no código, mas todos os módulos são publicados em um
@@ -137,42 +144,85 @@ necessários.
 
 ### Endpoints
 
-| Método  | Rota                                               | Finalidade                          |
-| ------- | -------------------------------------------------- | ----------------------------------- |
-| `GET`   | `/health` ou `/health/live`                        | Estado do processo da API           |
-| `GET`   | `/health/ready`                                    | Estado do PostgreSQL e do MinIO     |
-| `POST`  | `/auth/login`                                      | Obter token JWT                     |
-| `POST`  | `/auth/refresh`                                    | Rotacionar a sessão                 |
-| `POST`  | `/auth/logout`                                     | Revogar a sessão atual              |
-| `POST`  | `/auth/users`                                      | Criar usuário (`ADMIN`)             |
-| `GET`   | `/auth/users`                                      | Listar usuários (`ADMIN`)           |
-| `PATCH` | `/auth/users/:id/access`                           | Alterar papel/atividade             |
-| `POST`  | `/auth/change-password`                            | Alterar a própria senha             |
-| `POST`  | `/tenants`                                         | Criar inquilino                     |
-| `GET`   | `/tenants`                                         | Listar inquilinos com paginação     |
-| `GET`   | `/tenants/:id`                                     | Consultar inquilino                 |
-| `POST`  | `/properties`                                      | Criar imóvel                        |
-| `GET`   | `/properties`                                      | Listar imóveis com paginação        |
-| `GET`   | `/properties/:id`                                  | Consultar imóvel                    |
-| `POST`  | `/contracts`                                       | Criar contrato                      |
-| `GET`   | `/contracts`                                       | Listar contratos                    |
-| `GET`   | `/contracts/export.csv`                            | Exportar contratos filtrados        |
-| `GET`   | `/contracts/:id`                                   | Consultar contrato                  |
-| `PATCH` | `/contracts/:id/renew`                             | Renovar contrato                    |
-| `GET`   | `/invoices`                                        | Listar faturas                      |
-| `GET`   | `/invoices/export.csv`                             | Exportar faturas filtradas          |
-| `GET`   | `/invoices/:id`                                    | Consultar fatura e pagamentos       |
-| `POST`  | `/invoices/:id/payments`                           | Registrar pagamento                 |
-| `GET`   | `/invoices/:id/payments/by-idempotency-key`        | Conciliar envio por idempotência    |
-| `PATCH` | `/invoices/:invoiceId/payments/:paymentId/approve` | Aprovar pagamento                   |
-| `PATCH` | `/invoices/:invoiceId/payments/:paymentId/reject`  | Rejeitar pagamento                  |
-| `GET`   | `/invoices/:invoiceId/payments/:paymentId/proof`   | Obter URL temporária do comprovante |
-| `GET`   | `/payments/review`                                 | Fila paginada por pagamento         |
-| `GET`   | `/dashboard/summary`                               | Totais globais consolidados         |
-| `GET`   | `/notifications`                                   | Listar notificações do usuário      |
-| `PATCH` | `/notifications/:id/read`                          | Marcar notificação como lida        |
-| `PATCH` | `/notifications/read-all`                          | Marcar todas como lidas             |
-| `POST`  | `/client-errors`                                   | Registrar fingerprint sanitizado    |
+| Método   | Rota                                                    | Finalidade                                                            |
+| -------- | ------------------------------------------------------- | --------------------------------------------------------------------- |
+| `GET`    | `/`                                                     | Consultar informações básicas da API                                  |
+| `GET`    | `/health` ou `/health/live`                             | Estado do processo da API                                             |
+| `GET`    | `/health/ready`                                         | Estado do PostgreSQL e do MinIO                                       |
+| `GET`    | `/metrics`                                              | Métricas Prometheus (`x-metrics-token`)                               |
+| `POST`   | `/client-errors`                                        | Registrar fingerprint sanitizado do frontend                          |
+| `POST`   | `/auth/login`                                           | Obter token JWT                                                       |
+| `POST`   | `/auth/refresh`                                         | Rotacionar a sessão                                                   |
+| `POST`   | `/auth/logout`                                          | Revogar a sessão atual                                                |
+| `POST`   | `/auth/users`                                           | Criar usuário (`ADMIN`)                                               |
+| `GET`    | `/auth/users`                                           | Listar usuários (`ADMIN`)                                             |
+| `PATCH`  | `/auth/users/:id/access`                                | Alterar papel/atividade                                               |
+| `POST`   | `/auth/change-password`                                 | Alterar a própria senha                                               |
+| `POST`   | `/buildings`                                            | Cadastrar prédio                                                      |
+| `GET`    | `/buildings`                                            | Listar prédios (`page`, `limit`, `q`, `date`, `vacancy`)              |
+| `GET`    | `/buildings/:id`                                        | Consultar prédio                                                      |
+| `PATCH`  | `/buildings/:id`                                        | Editar prédio                                                         |
+| `POST`   | `/rooms`                                                | Cadastrar quarto                                                      |
+| `GET`    | `/rooms`                                                | Listar quartos (`page`, `limit`, `q`, `buildingId`, `status`, `date`) |
+| `GET`    | `/rooms/:id`                                            | Consultar quarto                                                      |
+| `PATCH`  | `/rooms/:id`                                            | Editar quarto                                                         |
+| `POST`   | `/tenants`                                              | Cadastrar locatário                                                   |
+| `GET`    | `/tenants`                                              | Listar locatários com paginação                                       |
+| `GET`    | `/tenants/:id`                                          | Consultar locatário                                                   |
+| `PATCH`  | `/tenants/:id`                                          | Editar locatário                                                      |
+| `POST`   | `/tenants/:id/photo`                                    | Cadastrar ou substituir a foto do locatário                           |
+| `GET`    | `/tenants/:id/photo/download`                           | Gerar URL temporária para baixar a foto do locatário                  |
+| `GET`    | `/tenants/:tenantId/references`                         | Listar referências do locatário                                       |
+| `POST`   | `/tenants/:tenantId/references`                         | Cadastrar referência do locatário                                     |
+| `GET`    | `/tenants/:tenantId/references/:referenceId`            | Consultar referência do locatário                                     |
+| `PATCH`  | `/tenants/:tenantId/references/:referenceId`            | Editar referência do locatário                                        |
+| `DELETE` | `/tenants/:tenantId/references/:referenceId`            | Excluir referência do locatário                                       |
+| `PATCH`  | `/tenants/:tenantId/references/:referenceId/verify`     | Marcar referência do locatário como verificada                        |
+| `GET`    | `/onboarding-drafts`                                    | Listar rascunhos de onboarding acessíveis                             |
+| `POST`   | `/onboarding-drafts`                                    | Criar rascunho de onboarding                                          |
+| `GET`    | `/onboarding-drafts/:id`                                | Consultar rascunho de onboarding                                      |
+| `PATCH`  | `/onboarding-drafts/:id`                                | Atualizar o payload de um rascunho                                    |
+| `DELETE` | `/onboarding-drafts/:id`                                | Descartar rascunho de onboarding                                      |
+| `POST`   | `/onboarding-drafts/:id/photo`                          | Enviar ou substituir a foto temporária do rascunho                    |
+| `DELETE` | `/onboarding-drafts/:id/photo`                          | Remover a foto temporária do rascunho                                 |
+| `GET`    | `/onboarding-drafts/:id/photo/download`                 | Gerar URL temporária para baixar a foto do rascunho                   |
+| `POST`   | `/onboarding-drafts/:id/complete`                       | Concluir onboarding (locatário, contrato e primeira fatura)           |
+| `POST`   | `/contracts`                                            | Criar contrato                                                        |
+| `GET`    | `/contracts`                                            | Listar contratos                                                      |
+| `GET`    | `/contracts/export.csv`                                 | Exportar contratos filtrados                                          |
+| `GET`    | `/contracts/:id`                                        | Consultar contrato                                                    |
+| `PATCH`  | `/contracts/:id/mark-signed`                            | Registrar assinatura do contrato                                      |
+| `PATCH`  | `/contracts/:id/activate`                               | Ativar contrato com pagamento inicial confirmado                      |
+| `PATCH`  | `/contracts/:id/renew`                                  | Renovar contrato                                                      |
+| `PATCH`  | `/contracts/:id/schedule-ending`                        | Programar encerramento do contrato                                    |
+| `PATCH`  | `/contracts/:id/terminate`                              | Encerrar contrato ativo                                               |
+| `PATCH`  | `/contracts/:id/cancel`                                 | Cancelar contrato ainda não ativo                                     |
+| `GET`    | `/contracts/:id/document/preview`                       | Gerar prévia PDF do contrato mensal                                   |
+| `GET`    | `/contracts/:id/documents`                              | Listar o histórico de documentos do contrato                          |
+| `POST`   | `/contracts/:id/documents`                              | Enviar documento assinado ou complementar do contrato                 |
+| `POST`   | `/contracts/:id/documents/generate`                     | Gerar e armazenar nova versão do contrato para impressão              |
+| `GET`    | `/contracts/:contractId/documents/:documentId/download` | Gerar URL temporária para baixar documento do contrato                |
+| `GET`    | `/invoices`                                             | Listar faturas                                                        |
+| `GET`    | `/invoices/export.csv`                                  | Exportar faturas filtradas                                            |
+| `GET`    | `/invoices/:id`                                         | Consultar fatura e pagamentos                                         |
+| `POST`   | `/invoices/:id/payments`                                | Submeter pagamento para revisão                                       |
+| `GET`    | `/invoices/:id/payments/by-idempotency-key`             | Conciliar envio por idempotência                                      |
+| `POST`   | `/invoices/:id/settle-cash`                             | Registrar pagamento em dinheiro com aprovação direta                  |
+| `PATCH`  | `/invoices/:invoiceId/payments/:paymentId/approve`      | Aprovar pagamento submetido                                           |
+| `PATCH`  | `/invoices/:invoiceId/payments/:paymentId/reject`       | Rejeitar pagamento submetido                                          |
+| `PATCH`  | `/invoices/:invoiceId/payments/:paymentId/reverse`      | Estornar pagamento aprovado sem apagar o lançamento                   |
+| `GET`    | `/invoices/:invoiceId/payments/:paymentId/proof`        | Obter URL temporária do comprovante                                   |
+| `GET`    | `/payments/review`                                      | Fila paginada de pagamentos aguardando revisão                        |
+| `GET`    | `/receipts/:id`                                         | Consultar recibo                                                      |
+| `GET`    | `/receipts/:id/download`                                | Gerar URL temporária para baixar o recibo                             |
+| `GET`    | `/cash-closings`                                        | Listar fechamentos de caixa                                           |
+| `GET`    | `/cash-closings/:date`                                  | Consultar o fechamento de uma data                                    |
+| `POST`   | `/cash-closings/:date`                                  | Fechar ou fechar novamente o caixa de uma data                        |
+| `POST`   | `/cash-closings/:date/reopen`                           | Reabrir o caixa de uma data                                           |
+| `GET`    | `/dashboard/summary`                                    | Totais globais consolidados                                           |
+| `GET`    | `/notifications`                                        | Listar notificações do usuário                                        |
+| `PATCH`  | `/notifications/:id/read`                               | Marcar notificação como lida                                          |
+| `PATCH`  | `/notifications/read-all`                               | Marcar todas como lidas                                               |
 
 Consulte `/docs` para esquemas, parâmetros e respostas. Campos monetários usam o
 sufixo `Cents` e aceitam somente inteiros; por exemplo, `monthlyBaseValueCents: 150000`
@@ -262,10 +312,13 @@ in `../frontend` and consumes these capabilities:
 
 - JWT authentication, administrative user management, and role-based access
   (`ADMIN`, `MANAGER`, and `VIEWER`);
-- tenant and property creation and paginated queries;
-- contract creation, queries, and renewal;
-- daily, idempotent invoice generation by contract and billing period;
-- idempotent partial-payment records with explicit approval or rejection;
+- tenant (with photo and references), building, and room creation and paginated queries;
+- assisted onboarding drafts and completion with temporary photo upload;
+- contract creation, queries, full lifecycle transitions, renewal, and PDF documents;
+- daily, idempotent invoice generation by contract and coverage period;
+- idempotent partial-payment records with explicit approval/rejection, direct cash settlement,
+  and auditable reversals;
+- sequential receipt issuance/PDF download and daily cash closings/reopening;
 - monetary values represented as integer cents;
 - PostgreSQL managed only through migrations, with no `synchronize`;
 - private proof files in S3-compatible MinIO with content validation and signed URLs;
@@ -279,10 +332,10 @@ backend and frontend scope.
 
 ### Architecture
 
-The application is a modular monolith. Authentication, tenants, properties,
-contracts, and invoices are separate contexts inside one NestJS process and one
-PostgreSQL database. Cross-cutting code lives under `core`, `database`, and
-`infrastructure`. A unique constraint on contract and `YYYY-MM` period makes
+The application is a modular monolith. Authentication, tenants, buildings and rooms, onboarding,
+contracts, invoices, receipts, cashbox, dashboard, and notifications are separate contexts
+inside one NestJS process and one PostgreSQL database. Cross-cutting code lives under `core`,
+`database`, and `infrastructure`. A unique constraint on contract and coverage period makes
 invoice generation safe to retry.
 Payment submissions use a per-invoice idempotency key, while contract renewal and
 last-admin changes are serialized in PostgreSQL to preserve concurrency invariants.

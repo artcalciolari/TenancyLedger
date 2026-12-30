@@ -1,5 +1,8 @@
 # TenancyLedger — Plano de implementação em etapas (para Codex)
 
+> [!NOTE]
+> **Arquivado — Entregue (PRs #4–#6, etapas E01–E21).** Mantido apenas como registro histórico. Consulte [`docs/README.md`](../README.md) para a documentação ativa.
+
 ## Contexto
 
 O plano de ação do proprietário transforma o TenancyLedger num MVP de locação mensal presencial via iPad: contrato `MONTH_TO_MONTH` sem prazo final, renovações mensais por mês-calendário, pagamento em dinheiro aprovado diretamente pelo proprietário, recibos sequenciais, wizard de cadastro no iPad, geração de PDF de contrato, dashboard financeiro com 3 conceitos (Recebido / A receber confirmado / Renovações previstas) e fechamento diário de caixa.

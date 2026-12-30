@@ -1,5 +1,8 @@
 # iPad Onboarding Prompt — Design
 
+> [!NOTE]
+> **Archived — Delivered (PR #8).** Kept for historical reference only. See [`docs/README.md`](../../../README.md) for current documentation.
+
 **Date:** 2026-07-25
 **Status:** Approved approach A (AppShell dialog + nav item)
 

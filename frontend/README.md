@@ -3,11 +3,11 @@
 SPA administrativa em React e TypeScript. A API local deve estar em
 `http://127.0.0.1:3000`; o Vite encaminha chamadas de `/api` removendo esse prefixo.
 
-A interface cobre autenticação, visão geral agregada, usuários, locatários, imóveis,
-prédios, contratos, faturas, revisão manual de pagamentos, exportações CSV e notificações.
+A interface cobre autenticação, visão geral agregada, usuários, locatários, portfólio (prédios e
+quartos), cadastro assistido (onboarding), contratos, faturas, revisão manual de pagamentos,
+recibos, fechamento de caixa, exportações CSV e notificações.
 As listas usam busca e filtros remotos documentados pela API, sem requisições por tecla.
-O tema é claro e fixo, definido pelos tokens de marca em `src/app/theme/theme.ts`,
-conforme o redesign documentado em `docs/design/design-handoff-tenancy-ledger-redesign/`.
+O tema é claro e fixo (Livro-Razão), definido pelos tokens de marca em `src/app/theme/theme.ts`.
 
 ```powershell
 npm ci
@@ -53,8 +53,9 @@ do addon de acessibilidade durante o desenvolvimento. Os gates automatizados de 
 jornadas Playwright. A telemetria do cliente envia somente release, rota normalizada, `requestId`
 e fingerprints sanitizados para `/client-errors`; tokens, PII e URLs assinadas não entram no evento.
 
-Os thresholds de cobertura Vitest abrangem o núcleo do cliente (HTTP, sessão, datas, dinheiro e
-observabilidade) e componentes com estado crítico, como restauração de sessão e submissão
+Os thresholds de cobertura Vitest em `vitest.config.ts` exigem **100%** de lines, functions,
+statements e branches no núcleo do cliente (HTTP, sessão, datas, dinheiro, tema e
+observabilidade) e em componentes com estado crítico, como restauração de sessão e submissão
 idempotente. Páginas e jornadas completas são verificadas separadamente pelo Playwright para não
 confundir cobertura de linhas com cobertura de comportamento no navegador.
 
