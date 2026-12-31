@@ -10,6 +10,23 @@ updates:
         update-types:
           - minor
           - patch
+      nestjs:
+        patterns:
+          - '@nestjs/*'
+      storybook:
+        patterns:
+          - 'storybook'
+          - '@storybook/*'
+      vitest:
+        patterns:
+          - 'vitest'
+          - '@vitest/*'
+      eslint:
+        patterns:
+          - 'eslint'
+          - '@eslint/*'
+          - 'typescript-eslint'
+          - 'eslint-*'
     labels:
       - dependencies
       - chore
@@ -19,6 +36,10 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      github-actions-updates:
+        patterns:
+          - '*'
     labels:
       - dependencies
       - ci

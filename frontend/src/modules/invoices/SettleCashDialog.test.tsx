@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 import { ApiError, type ApiProblem } from '../../api/problem';
 import { SettleCashDialog } from './SettleCashDialog';
 
@@ -49,17 +49,19 @@ function conflictError(detail = 'O caixa deste dia está fechado.'): ApiError {
 }
 
 describe('SettleCashDialog', () => {
+  let openSpy: MockInstance<typeof window.open>;
+
   beforeEach(() => {
     vi.restoreAllMocks();
     settleCash.mockReset();
     receiptDownload.mockReset();
-    vi.spyOn(window, 'open').mockReturnValue(null);
+    openSpy = vi.spyOn(window, 'open').mockReturnValue(null);
     vi.spyOn(crypto, 'randomUUID').mockReturnValue('idem-00000000-0000-4000-8000-00000001');
   });
 
   it('aprova o dinheiro e abre o recibo sequencial', async () => {
     const popup = { location: { href: '' }, close: vi.fn() };
-    vi.mocked(window.open).mockReturnValue(popup as unknown as Window);
+    openSpy.mockReturnValue(popup as unknown as Window);
     settleCash.mockResolvedValue({
       invoice: { ...invoice, payments: [] },
       receiptId: 'receipt-id',
@@ -81,7 +83,7 @@ describe('SettleCashDialog', () => {
     );
     expect(receiptDownload).toHaveBeenCalledWith('receipt-id');
     expect(await screen.findByText('Pagamento registrado e recibo emitido.')).toBeVisible();
-    expect(window.open).toHaveBeenCalledWith('', '_blank');
+    expect(openSpy).toHaveBeenCalledWith('', '_blank');
     expect(popup.location.href).toBe('https://storage.test/receipt.pdf');
   });
 
