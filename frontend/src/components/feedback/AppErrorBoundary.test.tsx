@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 import { AppErrorFallback, AppRenderErrorBoundary, RouteErrorPage } from './AppErrorBoundary';
@@ -54,7 +54,8 @@ describe('AppRenderErrorBoundary', () => {
       { initialEntries: ['/'] },
     );
     render(<RouterProvider router={router} />);
-    expect(await screen.findByRole('heading', { name: 'Página não encontrada' })).toHaveFocus();
+    const heading = await screen.findByRole('heading', { name: 'Página não encontrada' });
+    await waitFor(() => expect(heading).toHaveFocus());
     expect(screen.getByText(/endereço solicitado não existe/)).toBeVisible();
   });
 
@@ -73,8 +74,9 @@ describe('AppRenderErrorBoundary', () => {
       { initialEntries: ['/'] },
     );
     render(<RouterProvider router={router} />);
-    expect(
-      await screen.findByRole('heading', { name: 'Não foi possível exibir esta página' }),
-    ).toHaveFocus();
+    const heading = await screen.findByRole('heading', {
+      name: 'Não foi possível exibir esta página',
+    });
+    await waitFor(() => expect(heading).toHaveFocus());
   });
 });
