@@ -68,7 +68,7 @@
     "msw": "^2.12.10",
     "openapi-typescript": "^7.13.0",
     "prettier": "^3.8.1",
-    "storybook": "^10.5.0",
+    "storybook": "^11.1.2",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.54.0",
     "vite": "^8.1.4",
